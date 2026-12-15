@@ -186,17 +186,18 @@ def init_db(seed=True):
     conn.execute("INSERT OR IGNORE INTO settings VALUES ('semester','2026 Semester 2')")
     conn.execute("INSERT OR IGNORE INTO settings VALUES ('currency','UGX')")
     conn.commit()
-    if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
-        if seed:
-            seed_demo(conn)
+        if seed and conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
+        seed_demo(conn)
+    # Optional: set HOSTEL_ADMIN_PASSWORD to create/reset the 'admin' account on startup.
+    # Remove the variable once you have logged in.
+    admin_pw = os.environ.get("HOSTEL_ADMIN_PASSWORD")
+    if admin_pw:
+        h = generate_password_hash(admin_pw)
+        if conn.execute("SELECT 1 FROM users WHERE username='admin'").fetchone():
+            conn.execute("UPDATE users SET password_hash=?, role='admin', active=1 WHERE username='admin'", (h,))
         else:
-            # Production start: one admin only, no demo data.
-            pwd = os.environ.get("HOSTEL_ADMIN_PASSWORD") or secrets.token_urlsafe(9)
-            conn.execute("INSERT INTO users (username,password_hash,full_name,role) VALUES (?,?,?,'admin')",
-                         ("admin", generate_password_hash(pwd), "System Administrator"))
-            conn.commit()
-            if not os.environ.get("HOSTEL_ADMIN_PASSWORD"):
-                print(f"\n*** FIRST RUN: admin login is  admin / {pwd}  (change it after logging in) ***\n", flush=True)
+            conn.execute("INSERT INTO users (username,password_hash,full_name,role) VALUES ('admin',?,'System Administrator','admin')", (h,))
+        conn.commit()
     conn.close()
 
 
