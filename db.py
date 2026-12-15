@@ -186,7 +186,7 @@ def init_db(seed=True):
     conn.execute("INSERT OR IGNORE INTO settings VALUES ('semester','2026 Semester 2')")
     conn.execute("INSERT OR IGNORE INTO settings VALUES ('currency','UGX')")
     conn.commit()
-        if seed and conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
+    if seed and conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         seed_demo(conn)
     # Optional: set HOSTEL_ADMIN_PASSWORD to create/reset the 'admin' account on startup.
     # Remove the variable once you have logged in.
