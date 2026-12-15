@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Record payment{% endblock %}
+{% block body %}
+<h2>Record payment</h2>
+<div class="card" style="max-width:640px"><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label>Resident *</label><select name="resident_id" required><option value="">Select resident</option>
+{% for p in people %}<option value="{{ p.id }}" {{ 'selected' if pre==p.id }}>{{ p.full_name }} · {{ p.reg_no }} · balance {{ p.balance|money }}</option>{% endfor %}</select>
+<div class="row"><div><label>Amount *</label><input type="number" name="amount" min="1" step="any" required></div>
+<div><label>Payment date</label><input type="date" name="paid_on" value="{{ today }}"></div>
+<div><label>Method *</label><select name="method" id="method">{% for m in PAY_METHODS %}<option>{{ m }}</option>{% endfor %}</select></div>
+<div><label>Transaction reference <span class="muted">(required for mobile money / bank)</span></label><input name="reference"></div></div>
+<label class="chk"><input type="checkbox" name="allow_over" value="1"> Record as advance if amount exceeds balance</label>
+<button class="btn">Save and issue receipt</button></form></div>
+{% endblock %}

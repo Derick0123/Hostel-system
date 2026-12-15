@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Payments{% endblock %}
+{% block body %}
+<h2>Payments &amp; receipts</h2>
+<form class="bar" method="get"><div class="grow"><label>Search resident, receipt or reference</label><input name="q" value="{{ term }}"></div><button class="btn">Search</button><a class="btn sec" href="{{ url_for('payment_new') }}">+ Record payment</a></form>
+<div class="card tablewrap"><table><tr><th>Receipt</th><th>Date</th><th>Resident</th><th>Method</th><th>Reference</th><th class="num">Amount</th><th>By</th></tr>
+{% for p in rows %}<tr><td><a href="{{ url_for('receipt', pid=p.id) }}">{{ p.receipt_no }}</a></td><td>{{ p.paid_on }}</td><td>{{ p.full_name }} <span class="muted">{{ p.reg_no }}</span></td><td>{{ p.method }}</td><td>{{ p.reference or '-' }}</td><td class="num">{{ p.amount|money }}</td><td>{{ p.received_by }}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No payments found.</td></tr>{% endfor %}</table></div>
+{% endblock %}

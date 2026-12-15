@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h2>Request a bed</h2><div class="card" style="max-width:640px"><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><div class="row">
+<div><label>Full name *</label><input name="full_name" required></div><div><label>Gender *</label><select name="gender" required><option value="">Select</option><option>Female</option><option>Male</option></select></div>
+<div><label>Phone *</label><input name="phone" required></div><div><label>Email</label><input type="email" name="email"></div>
+<div><label>Institution</label><input name="institution"></div><div><label>Preferred room type</label><select name="room_type"><option value="">Any</option>{% for t in types %}<option>{{ t.room_type }}</option>{% endfor %}</select></div></div>
+<label>Message</label><textarea name="message" rows="3"></textarea><p><button class="btn">Send request</button></p></form></div>
+{% endblock %}

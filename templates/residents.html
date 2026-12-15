@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Residents{% endblock %}
+{% block body %}
+<h2>Residents</h2>
+<form class="bar" method="get">
+  <div class="grow"><label>Search name, number, phone or room</label><input name="q" value="{{ term }}" placeholder="e.g. Nakato, IPH/2026/0001, F101"></div>
+  <div><label>Show</label><select name="status"><option value="active" {{ 'selected' if status=='active' }}>Active</option><option value="vacated" {{ 'selected' if status=='vacated' }}>Vacated</option><option value="all" {{ 'selected' if status=='all' }}>All</option></select></div>
+  <button class="btn">Search</button>
+  {% if role in ('admin','warden') %}<a class="btn sec" href="{{ url_for('resident_new') }}">+ Register resident</a>{% endif %}
+</form>
+<div class="card tablewrap"><table>
+<tr><th>Reg no</th><th>Name</th><th>Gender</th><th>Phone</th><th>Room</th><th class="num">Balance</th><th>Status</th></tr>
+{% for r in rows %}<tr>
+ <td><a href="{{ url_for('resident_view', rid=r.id) }}">{{ r.reg_no }}</a></td><td>{{ r.full_name }}</td><td>{{ r.gender }}</td><td>{{ r.phone }}</td>
+ <td>{% if r.room_no %}{{ r.room_no }}-{{ r.bed_no }}{% else %}<span class="muted">none</span>{% endif %}</td>
+ <td class="num">{{ r.balance|money }}</td>
+ {% set st = pay_status(r.charged, r.paid) %}
+ <td><span class="tag {{ {'Paid':'green','Partly paid':'amber','Outstanding':'red'}.get(st,'grey') }}">{{ st }}</span>{% if r.status=='vacated' %} <span class="tag grey">vacated</span>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="7" class="muted">No residents found.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

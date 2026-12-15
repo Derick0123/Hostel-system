@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Maintenance{% endblock %}
+{% block body %}
+<h2>Maintenance &amp; complaints</h2>
+<div class="card"><h3>Log a request</h3><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="row"><div><label>Type</label><select name="kind"><option>Maintenance</option><option>Complaint</option></select></div>
+<div><label>Priority</label><select name="priority"><option>Low</option><option selected>Normal</option><option>High</option><option>Urgent</option></select></div>
+<div><label>Room</label><select name="room_id"><option value="">-</option>{% for r in rooms %}<option value="{{ r.id }}">{{ r.room_no }}</option>{% endfor %}</select></div>
+<div><label>Resident</label><select name="resident_id"><option value="">-</option>{% for p in people %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></div></div>
+<label>Title *</label><input name="title" required><label>Description</label><textarea name="description" rows="2"></textarea>
+<p><button class="btn">Log request</button></p></form></div>
+<p><a href="{{ url_for('maintenance', show='open') }}">Open only</a> | <a href="{{ url_for('maintenance', show='all') }}">All</a></p>
+<div class="card tablewrap"><table><tr><th>Date</th><th>Type</th><th>Title</th><th>Room</th><th>Resident</th><th>Priority</th><th>Status</th></tr>
+{% for m in rows %}<tr><td>{{ m.created_at[:10] }}</td><td>{{ m.kind }}</td><td><b>{{ m.title }}</b><br><span class="muted">{{ m.description }}</span></td><td>{{ m.room_no or '-' }}</td><td>{{ m.full_name or '-' }}</td><td>{{ m.priority }}</td>
+<td><form method="post" action="{{ url_for('maintenance_status', mid=m.id, show=show) }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><select name="status" onchange="this.form.submit()">{% for s in ['Open','In progress','Resolved'] %}<option {{ 'selected' if m.status==s }}>{{ s }}</option>{% endfor %}</select></form></td></tr>
+{% else %}<tr><td colspan="7" class="muted">Nothing to show.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Log in{% endblock %}
+{% block body %}
+<div class="login-wrap"><div class="card">
+<h2>Log in</h2>
+<p class="muted">{{ hostel_name }}. Staff use their staff username; residents use their registration number (e.g. IPH/2026/0001).</p>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label>Username</label><input name="username" autofocus required>
+<label>Password</label><input type="password" name="password" required>
+<p><button class="btn">Log in</button></p></form>
+</div></div>
+{% endblock %}

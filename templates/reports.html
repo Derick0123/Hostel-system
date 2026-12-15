@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h2>Reports</h2><div class="grid g2">
+<div class="card"><h3>Occupancy</h3><p class="muted">Beds occupied, available and under maintenance per room.</p><a class="btn" href="{{ url_for('report', kind='occupancy') }}">Open</a></div>
+<div class="card"><h3>Allocations</h3><p class="muted">Who was allocated which bed, active and ended.</p><a class="btn" href="{{ url_for('report', kind='allocation') }}">Open</a></div>
+{% if role in ('admin','cashier') %}
+<div class="card"><h3>Payments</h3><p class="muted">All receipts with totals, filter by date.</p><a class="btn" href="{{ url_for('report', kind='payments') }}">Open</a></div>
+<div class="card"><h3>Arrears</h3><p class="muted">Residents with outstanding balances.</p><a class="btn" href="{{ url_for('report', kind='arrears') }}">Open</a></div>
+{% endif %}</div>
+{% endblock %}

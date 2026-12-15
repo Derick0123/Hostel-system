@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h2>Booking requests</h2><div class="card tablewrap"><table><tr><th>Date</th><th>Name</th><th>Gender</th><th>Phone</th><th>Institution</th><th>Room type</th><th>Message</th><th>Status</th><th></th></tr>
+{% for b in rows %}<tr><td>{{ b.created_at[:10] }}</td><td>{{ b.full_name }}</td><td>{{ b.gender }}</td><td>{{ b.phone }}</td><td>{{ b.institution }}</td><td>{{ b.room_type }}</td><td>{{ b.message }}</td>
+<td><span class="tag {{ {'Pending':'amber','Approved':'green','Rejected':'red'}[b.status] }}">{{ b.status }}</span></td>
+<td>{% if b.status=='Pending' %}<form class="inline" method="post" action="{{ url_for('booking_approve', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm ok">Approve</button></form>
+<form class="inline" method="post" action="{{ url_for('booking_reject', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm bad">Reject</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="9" class="muted">No booking requests.</td></tr>{% endfor %}</table></div>
+{% endblock %}

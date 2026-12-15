@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}{{ hostel_name }}{% endblock %}
+{% block body %}
+<div class="card"><h2>Welcome to {{ hostel_name }}</h2><p>Browse room types and availability, then send a booking request. Residents can log in to see their room, balance and receipts.</p>
+<a class="btn" href="{{ url_for('portal_book') }}">Request a bed</a> <a class="btn sec" href="{{ url_for('login') }}">Log in</a></div>
+<div class="card tablewrap"><h3>Rooms &amp; availability</h3><table><tr><th>Room</th><th>Type</th><th>For</th><th class="num">Per semester</th><th>Free beds</th></tr>
+{% for r in rooms %}<tr><td>{{ r.room_no }}</td><td>{{ r.room_type }}</td><td>{{ r.gender_type }}</td><td class="num">{{ r.charge|money }}</td><td>{% if r.free %}<span class="tag green">{{ r.free }} of {{ r.total }}</span>{% else %}<span class="tag red">Full</span>{% endif %}</td></tr>{% endfor %}</table></div>
+<div class="card"><h3>Notices</h3>{% for n in notices %}<p><b>{{ n.title }}</b> <span class="muted">{{ n.created_at[:10] }}</span><br>{{ n.body }}</p>{% else %}<p class="muted">No notices.</p>{% endfor %}</div>
+{% endblock %}

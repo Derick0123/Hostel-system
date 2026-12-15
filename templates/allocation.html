@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Allocation{% endblock %}
+{% block body %}
+<h2>Bed allocation</h2>
+<div class="grid g2">
+<div class="card"><h3>Allocate a bed</h3>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label>Resident without a bed</label><select name="resident_id" required><option value="">Select resident</option>
+{% for r in unallocated %}<option value="{{ r.id }}">{{ r.full_name }} ({{ r.gender }}, {{ r.reg_no }})</option>{% endfor %}</select>
+<label>Available bed</label><select name="bed_id" required><option value="">Select bed</option>
+{% for b in free_beds %}<option value="{{ b.id }}">{{ b.room_no }}-{{ b.bed_no }} · {{ b.room_type }} · {{ b.gender_type }} · {{ b.charge|money }}</option>{% endfor %}</select>
+<label class="chk"><input type="checkbox" name="add_charge" value="1" checked> Add the room charge to the resident's account</label>
+<button class="btn">Allocate</button></form>
+<p class="muted">The system blocks occupied beds, beds under maintenance, and rooms that do not match the resident's gender.</p></div>
+<div class="card"><h3>Transfer a resident</h3>
+<form method="post" action="{{ url_for('transfer') }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label>Resident</label><select name="resident_id" required><option value="">Select resident</option>
+{% for a in current %}<option value="{{ a.resident_id }}">{{ a.full_name }} (now {{ a.room_no }}-{{ a.bed_no }})</option>{% endfor %}</select>
+<label>New bed</label><select name="bed_id" required><option value="">Select bed</option>
+{% for b in free_beds %}<option value="{{ b.id }}">{{ b.room_no }}-{{ b.bed_no }} · {{ b.gender_type }}</option>{% endfor %}</select>
+<p><button class="btn sec">Transfer</button></p></form></div></div>
+<div class="card tablewrap"><h3>Current allocations</h3><table><tr><th>Room</th><th>Bed</th><th>Resident</th><th>Reg no</th><th>Since</th><th></th></tr>
+{% for a in current %}<tr><td>{{ a.room_no }}</td><td>{{ a.bed_no }}</td><td><a href="{{ url_for('resident_view', rid=a.resident_id) }}">{{ a.full_name }}</a></td><td>{{ a.reg_no }}</td><td>{{ a.start_date }}</td>
+<td><form class="inline" method="post" action="{{ url_for('release_bed', rid=a.resident_id) }}" onsubmit="return confirm('Release this bed?')"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm bad">Release</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No allocations yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

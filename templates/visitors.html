@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Visitors{% endblock %}
+{% block body %}
+<h2>Visitor log</h2>
+<div class="card"><h3>Sign in a visitor</h3><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="row"><div><label>Visitor name *</label><input name="visitor_name" required></div><div><label>ID number</label><input name="id_no"></div><div><label>Phone</label><input name="phone"></div>
+<div><label>Visiting resident *</label><select name="resident_id" required><option value="">Select</option>{% for p in people %}<option value="{{ p.id }}">{{ p.full_name }} ({{ p.reg_no }})</option>{% endfor %}</select></div>
+<div><label>Purpose</label><input name="purpose"></div></div><p><button class="btn">Sign in</button></p></form></div>
+<div class="card tablewrap"><table><tr><th>Visitor</th><th>Visiting</th><th>Room</th><th>In</th><th>Out</th><th></th></tr>
+{% for v in rows %}<tr><td>{{ v.visitor_name }}<br><span class="muted">{{ v.id_no }} {{ v.phone }}</span></td><td>{{ v.res_name }}</td><td>{{ v.room_no or '-' }}</td><td>{{ v.time_in }}</td>
+<td>{% if v.time_out %}{{ v.time_out }}{% else %}<span class="tag amber">inside</span>{% endif %}</td>
+<td>{% if not v.time_out %}<form class="inline" method="post" action="{{ url_for('visitor_out', vid=v.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm sec">Sign out</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No visitors logged.</td></tr>{% endfor %}</table></div>
+{% endblock %}

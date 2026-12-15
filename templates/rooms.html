@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Rooms{% endblock %}
+{% block body %}
+<h2>Rooms &amp; beds</h2>
+{% if role in ('admin','warden') %}<p><a class="btn" href="{{ url_for('room_form') }}">+ Add room</a></p>{% endif %}
+{% for r in rooms %}
+<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+ <div><h3 style="margin:0">Room {{ r.room_no }} <span class="tag blue">{{ r.room_type }}</span> <span class="tag grey">{{ r.gender_type }}</span></h3>
+ <span class="muted">{{ r.charge|money }} per semester {% if r.notes %}· {{ r.notes }}{% endif %}</span></div>
+ {% if role in ('admin','warden') %}<div><a class="btn sm sec" href="{{ url_for('room_form', room_id=r.id) }}">Edit</a>
+ <form class="inline" method="post" action="{{ url_for('bed_add', room_id=r.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm sec">+ Bed</button></form></div>{% endif %}</div>
+ <div class="beds">{% for b in by_room.get(r.id, []) %}
+  <div class="bed {{ b.status }}"><b>{{ b.bed_no }}</b> · {{ b.status }}{% if b.full_name %}<br><a href="{{ url_for('resident_view', rid=b.resident_id) }}">{{ b.full_name }}</a>{% endif %}
+  {% if role in ('admin','warden') and b.status != 'occupied' %}<br>
+   <form class="inline" method="post" action="{{ url_for('bed_toggle', bed_id=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm sec">{{ 'Maintenance' if b.status=='available' else 'Make available' }}</button></form>
+   <form class="inline" method="post" action="{{ url_for('bed_delete', bed_id=b.id) }}" onsubmit="return confirm('Delete this bed?')"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm bad">x</button></form>{% endif %}
+  </div>{% endfor %}</div></div>
+{% endfor %}
+{% endblock %}

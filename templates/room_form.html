@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h2>{{ 'Edit room' if editing else 'Add room' }}</h2>
+<div class="card" style="max-width:640px"><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="row">
+<div><label>Room number *</label><input name="room_no" value="{{ room.room_no or '' }}" required></div>
+<div><label>Gender allowed *</label><select name="gender_type">{% for g in ['Female','Male','Mixed'] %}<option {{ 'selected' if room.gender_type==g }}>{{ g }}</option>{% endfor %}</select></div>
+<div><label>Room type *</label><select name="room_type">{% for t in ['Single','Double','Triple','Quad'] %}<option {{ 'selected' if room.room_type==t }}>{{ t }}</option>{% endfor %}</select></div>
+<div><label>Charge per semester *</label><input type="number" name="charge" min="0" step="any" value="{{ room.charge if room.charge is not none else '' }}" required></div>
+{% if not editing %}<div><label>Number of beds *</label><input type="number" name="beds" min="1" max="12" value="{{ room.beds or 2 }}" required></div>{% endif %}
+</div><label>Notes</label><input name="notes" value="{{ room.notes or '' }}">
+<p><button class="btn">Save</button> <a class="btn sec" href="{{ url_for('rooms') }}">Cancel</a></p></form></div>
+{% endblock %}

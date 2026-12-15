@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h2>Backup &amp; restore</h2>
+<div class="grid g2"><div class="card"><h3>Create backup</h3><form method="post" action="{{ url_for('backup_create') }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn">Back up now</button></form>
+<p class="muted">Saved in the backups folder. Copy it to a flash disk for safety.</p></div>
+<div class="card"><h3>Restore from file</h3><form method="post" action="{{ url_for('backup_restore') }}" enctype="multipart/form-data" onsubmit="return confirm('Replace ALL current data with this backup?')"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><input type="file" name="file" accept=".db" required><p><button class="btn bad">Restore</button></p></form>
+<p class="muted">A safety backup of current data is taken first.</p></div></div>
+<div class="card tablewrap"><h3>Available backups</h3><table><tr><th>File</th><th>Size</th><th>Created</th><th></th></tr>
+{% for n,kb,when in files %}<tr><td>{{ n }}</td><td>{{ kb }} KB</td><td>{{ when }}</td><td><a class="btn sm sec" href="{{ url_for('backup_download', name=n) }}">Download</a>
+<form class="inline" method="post" action="{{ url_for('backup_restore') }}" onsubmit="return confirm('Restore this backup?')"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><input type="hidden" name="name" value="{{ n }}"><button class="btn sm bad">Restore</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="muted">No backups yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

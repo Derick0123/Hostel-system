@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}My account{% endblock %}
+{% block body %}
+<h2>Hello, {{ r.full_name }}</h2>
+<div class="grid g2"><div class="card"><h3>My room</h3>{% if r.room_no %}<p style="font-size:20px"><b>{{ r.room_no }} – {{ r.bed_no }}</b></p>{% else %}<p class="muted">No bed allocated yet.</p>{% endif %}<p class="muted">{{ r.reg_no }}</p></div>
+<div class="card"><h3>My account</h3><p>Charged: <b>{{ r.charged|money }}</b><br>Paid: <b>{{ r.paid|money }}</b><br>Balance: <b>{{ r.balance|money }}</b> <span class="tag {{ {'Paid':'green','Partly paid':'amber','Outstanding':'red'}.get(status,'grey') }}">{{ status }}</span></p></div></div>
+<div class="card tablewrap"><h3>My payments</h3><table><tr><th>Receipt</th><th>Date</th><th>Method</th><th class="num">Amount</th></tr>
+{% for p in pays %}<tr><td><a href="{{ url_for('receipt', pid=p.id) }}">{{ p.receipt_no }}</a></td><td>{{ p.paid_on }}</td><td>{{ p.method }}</td><td class="num">{{ p.amount|money }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No payments yet.</td></tr>{% endfor %}</table></div>
+<div class="grid g2"><div class="card"><h3>Report a problem</h3><form method="post" action="{{ url_for('portal_request') }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label>Type</label><select name="kind"><option>Maintenance</option><option>Complaint</option></select><label>Title</label><input name="title" required><label>Details</label><textarea name="description" rows="3"></textarea><p><button class="btn">Send</button></p></form></div>
+<div class="card"><h3>My requests</h3>{% for m in reqs %}<p><b>{{ m.title }}</b> <span class="tag grey">{{ m.status }}</span><br><span class="muted">{{ m.created_at[:10] }}</span></p>{% else %}<p class="muted">None.</p>{% endfor %}
+<h3>Notices</h3>{% for n in notices %}<p><b>{{ n.title }}</b><br>{{ n.body }}</p>{% endfor %}</div></div>
+{% endblock %}

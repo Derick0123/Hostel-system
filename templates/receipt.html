@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Receipt {{ p.receipt_no }}{% endblock %}
+{% block body %}
+<div class="receipt"><h3>{{ hostel_name }}</h3><p class="c">OFFICIAL PAYMENT RECEIPT</p><hr>
+<table><tr><td>Receipt no</td><td><b>{{ p.receipt_no }}</b></td></tr><tr><td>Date</td><td>{{ p.paid_on }}</td></tr>
+<tr><td>Received from</td><td>{{ p.full_name }} ({{ p.reg_no }})</td></tr><tr><td>Method</td><td>{{ p.method }}</td></tr>
+<tr><td>Reference</td><td>{{ p.reference or '-' }}</td></tr>
+<tr><td>Amount paid</td><td><b style="font-size:18px">{{ p.amount|money }}</b></td></tr>
+<tr><td>Total charged</td><td>{{ charged|money }}</td></tr><tr><td>Total paid to date</td><td>{{ paid|money }}</td></tr>
+<tr><td>Balance</td><td><b>{{ bal|money }}</b></td></tr><tr><td>Received by</td><td>{{ p.received_by }}</td></tr></table>
+<hr><p class="c">Thank you. Keep this receipt as proof of payment.</p></div>
+<p class="noprint" style="text-align:center"><button class="btn" onclick="window.print()">Print receipt</button></p>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h2>Synchronization</h2>
+<div class="card"><p>Changes made offline are queued and pushed when you press the button. Pending: <b>{{ pcount }}</b>. Last sync: <b>{{ last or 'never' }}</b>.</p>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn">Synchronize now</button></form>
+<p class="muted">In this test version the "online server" is a replica file (data/online_replica.db). Replace the sync step with your real hosted server when going live.</p></div>
+<div class="card tablewrap"><h3>Waiting changes</h3><table><tr><th>When</th><th>Table</th><th>Record</th><th>Action</th></tr>
+{% for p in pending %}<tr><td>{{ p.created_at }}</td><td>{{ p.table_name }}</td><td>{{ p.record_id }}</td><td>{{ p.action }}</td></tr>{% else %}<tr><td colspan="4" class="muted">Everything is synchronized.</td></tr>{% endfor %}</table></div>
+{% endblock %}

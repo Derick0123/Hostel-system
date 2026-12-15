@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}
+<h2>Settings</h2><div class="card" style="max-width:520px"><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label>Hostel name</label><input name="hostel_name" value="{{ hostel_name }}"><label>Current semester</label><input name="semester" value="{{ semester }}">
+<label>Currency</label><input name="currency" value="UGX"><p><button class="btn">Save</button></p></form></div>
+{% endblock %}

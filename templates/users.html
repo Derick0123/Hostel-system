@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h2>Staff users</h2>
+<div class="card"><h3>Add user</h3><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><div class="row">
+<div><label>Username</label><input name="username" required></div><div><label>Full name</label><input name="full_name" required></div>
+<div><label>Role</label><select name="role"><option value="warden">Warden</option><option value="cashier">Cashier</option><option value="admin">Administrator</option></select></div>
+<div><label>Password (6+)</label><input type="password" name="password" required></div></div><p><button class="btn">Create user</button></p></form></div>
+<div class="card tablewrap"><table><tr><th>Username</th><th>Name</th><th>Role</th><th>Active</th><th>Actions</th></tr>
+{% for u in rows %}<tr><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ u.role }}</td><td>{{ 'Yes' if u.active else 'No' }}</td><td>
+<form class="inline" method="post" action="{{ url_for('user_toggle', uid=u.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm sec">{{ 'Deactivate' if u.active else 'Activate' }}</button></form>
+<form class="inline" method="post" action="{{ url_for('user_reset', uid=u.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><input name="password" type="password" placeholder="new password" style="width:140px;display:inline"><button class="btn sm sec">Reset</button></form></td></tr>{% endfor %}</table></div>
+{% endblock %}

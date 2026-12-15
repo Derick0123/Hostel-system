@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block body %}
+<h2>Dashboard</h2>
+<div class="grid g4">
+  <div class="stat"><div class="n">{{ s.residents }}</div><div class="l">Active residents</div></div>
+  <div class="stat"><div class="n">{{ s.occupied }} / {{ s.beds_total }}</div><div class="l">Beds occupied ({{ s.occupancy }}%)</div>
+    <div class="meter"><i style="width:{{ s.occupancy }}%"></i></div></div>
+  <div class="stat"><div class="n">{{ s.available }}</div><div class="l">Beds available</div></div>
+  {% if role in ('admin','cashier') %}
+  <div class="stat"><div class="n">{{ s.paid|money }}</div><div class="l">Total collected</div></div>
+  <div class="stat"><div class="n" style="color:var(--bad)">{{ s.arrears|money }}</div><div class="l">Outstanding balances</div></div>
+  {% endif %}
+  <div class="stat"><div class="n">{{ s.open_maint }}</div><div class="l">Open maintenance / complaints</div></div>
+  <div class="stat"><div class="n">{{ s.pending_bookings }}</div><div class="l">Pending booking requests</div></div>
+  <div class="stat"><div class="n">{{ s.visitors_in }}</div><div class="l">Visitors currently in</div></div>
+</div>
+<br>
+<div class="grid g2">
+  <div class="card"><h3>Occupancy by room</h3>
+    {% for r in by_room %}<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:60px">{{ r.room_no }}</span>
+      <div class="meter" style="flex:1"><i style="width:{{ (r.occ or 0)*100//r.total }}%"></i></div><span class="muted" style="width:50px">{{ r.occ or 0 }}/{{ r.total }}</span></div>{% endfor %}</div>
+  {% if role in ('admin','cashier') %}
+  <div class="card"><h3>Recent payments</h3><div class="tablewrap"><table>
+    <tr><th>Receipt</th><th>Resident</th><th class="num">Amount</th></tr>
+    {% for p in recent_pay %}<tr><td><a href="{{ url_for('receipt', pid=p.id) }}">{{ p.receipt_no }}</a></td><td>{{ p.full_name }}</td><td class="num">{{ p.amount|money }}</td></tr>
+    {% else %}<tr><td colspan="3" class="muted">No payments yet.</td></tr>{% endfor %}</table></div></div>
+  {% endif %}
+</div>
+<div class="card"><h3>Latest notices</h3>
+  {% for n in notices %}<p><b>{{ n.title }}</b> <span class="muted">{{ n.created_at }}</span><br>{{ n.body }}</p>{% else %}<p class="muted">No notices.</p>{% endfor %}</div>
+{% if role == 'admin' %}<p class="muted">{{ s.unsynced }} changes waiting to synchronize. <a href="{{ url_for('sync') }}">Open synchronization</a></p>{% endif %}
+{% endblock %}

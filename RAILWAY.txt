@@ -1,0 +1,15 @@
+DEPLOY TO RAILWAY
+=================
+1. Put this folder in a GitHub repository (hostel_system contents at the repo root).
+2. railway.com -> New Project -> Deploy from GitHub repo -> pick it.
+   (Procfile, requirements.txt and .python-version are already included.)
+3. Service -> Variables, add:
+      HOSTEL_DATA_DIR       = /data
+      HOSTEL_ADMIN_PASSWORD = <a strong password you choose>
+      HOSTEL_SECRET         = <long random text>   (optional, one is auto-created in /data)
+      HOSTEL_DEMO           = 1                    (optional: load demo data for a trial; remove for real use)
+4. Service -> Volumes (or Ctrl/Cmd+K -> "Volume") -> add a volume mounted at:  /data
+   WITHOUT the volume, the database is erased on every redeploy.
+5. Service -> Settings -> Networking -> Generate Domain. Open it:
+   staff log in at /login as  admin  with HOSTEL_ADMIN_PASSWORD. Residents use /portal.
+Keep to ONE replica (SQLite). Use Admin -> Backup regularly and download copies.

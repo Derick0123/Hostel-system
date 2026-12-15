@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<h2>{{ title }}</h2>
+{% if kind in ('allocation','payments') %}
+<form class="bar noprint" method="get"><div><label>From</label><input type="date" name="from" value="{{ d_from }}"></div><div><label>To</label><input type="date" name="to" value="{{ d_to }}"></div><button class="btn">Filter</button></form>{% endif %}
+<p class="noprint"><a class="btn sec" href="{{ url_for('report', kind=kind, format='csv', **{'from': d_from, 'to': d_to}) }}">Download CSV (Excel)</a> <button class="btn sec" onclick="window.print()">Print</button> <a href="{{ url_for('reports') }}">Back</a></p>
+<div class="card tablewrap"><p class="muted">{{ hostel_name }} · {{ semester }}</p>
+<table><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr>
+{% for row in rows %}<tr>{% for v in row %}<td {% if v is number and not v is string %}class="num"{% endif %}>{% if v is number and cols[loop.index0] in ('Amount','Charged','Paid','Balance') %}{{ '{:,.0f}'.format(v) }}{% else %}{{ v if v is not none else '' }}{% endif %}</td>{% endfor %}</tr>
+{% else %}<tr><td colspan="{{ cols|length }}" class="muted">No data for this report.</td></tr>{% endfor %}
+{% if total %}<tr class="total">{% for v in total %}<td>{% if v is number and cols[loop.index0] in ('Amount','Charged','Paid','Balance') %}{{ '{:,.0f}'.format(v) }}{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>{% endif %}
+</table></div>
+{% endblock %}

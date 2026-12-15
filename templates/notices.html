@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<h2>Notices</h2>
+<div class="card"><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><label>Title</label><input name="title" required><label>Message</label><textarea name="body" rows="3" required></textarea><p><button class="btn">Post notice</button></p></form></div>
+{% for n in rows %}<div class="card"><b>{{ n.title }}</b> <span class="muted">{{ n.created_at }} · {{ n.posted_by }}</span><p>{{ n.body }}</p>
+<form method="post" action="{{ url_for('notice_delete', nid=n.id) }}" onsubmit="return confirm('Delete notice?')"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm bad">Delete</button></form></div>{% endfor %}
+{% endblock %}

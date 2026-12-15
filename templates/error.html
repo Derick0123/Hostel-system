@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h2>{{ e.code }} – {{ e.name }}</h2><p>{{ e.description }}</p><p><a class="btn sec" href="{{ url_for('home') }}">Back to home</a></p></div>
+{% endblock %}

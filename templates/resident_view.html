@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}{{ r.full_name }}{% endblock %}
+{% block body %}
+<h2>{{ r.full_name }} <span class="muted" style="font-size:15px">{{ r.reg_no }}</span></h2>
+<div class="grid g2">
+<div class="card"><h3>Details</h3><table>
+<tr><td>Gender</td><td>{{ r.gender }}</td></tr><tr><td>Phone</td><td>{{ r.phone }}</td></tr><tr><td>Email</td><td>{{ r.email or '-' }}</td></tr>
+<tr><td>National ID</td><td>{{ r.national_id or '-' }}</td></tr><tr><td>Student no</td><td>{{ r.student_no or '-' }}</td></tr>
+<tr><td>Institution</td><td>{{ r.institution or '-' }}</td></tr><tr><td>Next of kin</td><td>{{ r.next_of_kin }} ({{ r.nok_phone }})</td></tr>
+<tr><td>Check-in</td><td>{{ r.check_in_date }}</td></tr>
+<tr><td>Current bed</td><td>{% if r.room_no %}<b>{{ r.room_no }}-{{ r.bed_no }}</b>{% else %}<span class="muted">none</span>{% endif %}</td></tr>
+<tr><td>Status</td><td>{{ r.status }}</td></tr></table>
+{% if role in ('admin','warden') %}<p>
+<a class="btn sm sec" href="{{ url_for('resident_edit', rid=r.id) }}">Edit</a>
+<form class="inline" method="post" action="{{ url_for('resident_reset_portal', rid=r.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm sec">Reset portal password</button></form>
+{% if r.status=='active' %}<form class="inline" method="post" action="{{ url_for('resident_vacate', rid=r.id) }}" onsubmit="return confirm('Vacate this resident and free the bed?')"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm bad">Vacate</button></form>{% endif %}</p>{% endif %}
+</div>
+<div class="card"><h3>Account</h3>
+<p>Charged: <b>{{ r.charged|money }}</b><br>Paid: <b>{{ r.paid|money }}</b><br>Balance: <b>{{ r.balance|money }}</b>
+<span class="tag {{ {'Paid':'green','Partly paid':'amber','Outstanding':'red'}.get(status,'grey') }}">{{ status }}</span></p>
+{% if role in ('admin','cashier') and r.status=='active' %}
+<a class="btn sm" href="{{ url_for('payment_new', resident_id=r.id) }}">Record payment</a>
+<form method="post" action="{{ url_for('charge_new') }}" style="margin-top:12px"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><input type="hidden" name="resident_id" value="{{ r.id }}">
+<div class="row"><div><label>Extra charge description</label><input name="description" placeholder="e.g. Key replacement"></div><div><label>Amount</label><input type="number" name="amount" min="1" step="any" required></div></div>
+<button class="btn sm sec">Add charge</button></form>{% endif %}
+</div></div>
+<div class="card tablewrap"><h3>Payments</h3><table><tr><th>Receipt</th><th>Date</th><th>Method</th><th>Reference</th><th class="num">Amount</th></tr>
+{% for p in pays %}<tr><td>{% if role != 'warden' %}<a href="{{ url_for('receipt', pid=p.id) }}">{{ p.receipt_no }}</a>{% else %}{{ p.receipt_no }}{% endif %}</td><td>{{ p.paid_on }}</td><td>{{ p.method }}</td><td>{{ p.reference or '-' }}</td><td class="num">{{ p.amount|money }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No payments.</td></tr>{% endfor %}</table></div>
+<div class="card tablewrap"><h3>Charges</h3><table><tr><th>Date</th><th>Description</th><th>Semester</th><th class="num">Amount</th></tr>
+{% for c in charges %}<tr><td>{{ c.created_at[:10] }}</td><td>{{ c.description }}</td><td>{{ c.semester }}</td><td class="num">{{ c.amount|money }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No charges.</td></tr>{% endfor %}</table></div>
+<div class="grid g2"><div class="card tablewrap"><h3>Room history</h3><table><tr><th>Bed</th><th>From</th><th>To</th></tr>
+{% for h in history %}<tr><td>{{ h.room_no }}-{{ h.bed_no }}</td><td>{{ h.start_date }}</td><td>{{ h.end_date or 'current' }}</td></tr>{% else %}<tr><td colspan="3" class="muted">Never allocated.</td></tr>{% endfor %}</table></div>
+<div class="card tablewrap"><h3>Recent visitors</h3><table><tr><th>Visitor</th><th>In</th><th>Out</th></tr>
+{% for v in visitors %}<tr><td>{{ v.visitor_name }}</td><td>{{ v.time_in }}</td><td>{{ v.time_out or 'inside' }}</td></tr>{% else %}<tr><td colspan="3" class="muted">None.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

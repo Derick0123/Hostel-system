@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Resident{% endblock %}
+{% block body %}
+<h2>{{ 'Edit resident' if editing else 'Register resident' }}</h2>
+<div class="card"><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="row">
+ <div><label>Full name *</label><input name="full_name" value="{{ r.full_name or '' }}" required></div>
+ <div><label>Gender *</label><select name="gender" required><option value="">Select</option>
+   <option {{ 'selected' if r.gender=='Female' }}>Female</option><option {{ 'selected' if r.gender=='Male' }}>Male</option></select></div>
+ <div><label>National ID / passport</label><input name="national_id" value="{{ r.national_id or '' }}"></div>
+ <div><label>Student number</label><input name="student_no" value="{{ r.student_no or '' }}"></div>
+ <div><label>Phone *</label><input name="phone" value="{{ r.phone or '' }}" required></div>
+ <div><label>Email</label><input type="email" name="email" value="{{ r.email or '' }}"></div>
+ <div><label>Institution</label><input name="institution" value="{{ r.institution or '' }}"></div>
+ <div><label>Check-in date *</label><input type="date" name="check_in_date" value="{{ r.check_in_date or today }}" required></div>
+ <div><label>Next of kin *</label><input name="next_of_kin" value="{{ r.next_of_kin or '' }}" required></div>
+ <div><label>Next of kin phone *</label><input name="nok_phone" value="{{ r.nok_phone or '' }}" required></div>
+</div>
+{% if dup or request.method == 'POST' %}<label class="chk"><input type="checkbox" name="confirm_dup" value="1"> This is not a duplicate – save anyway</label>{% endif %}
+<p><button class="btn">Save</button> <a class="btn sec" href="{{ url_for('residents') }}">Cancel</a></p>
+</form></div>
+{% endblock %}

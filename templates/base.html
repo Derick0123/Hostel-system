@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ hostel_name }}{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head><body>
+{% macro nav(endpoint, label) %}<a href="{{ url_for(endpoint) }}" class="{{ 'on' if request.endpoint == endpoint else '' }}">{{ label }}</a>{% endmacro %}
+{% if role in ('admin','warden','cashier') %}
+<div class="layout">
+  <nav class="side">
+    <h1>{{ hostel_name }}<small>{{ semester }}</small></h1>
+    {{ nav('dashboard','Dashboard') }}
+    {% if role in ('admin','warden') %}
+      <div class="grp">Residents &amp; rooms</div>
+      {{ nav('residents','Residents') }}{{ nav('resident_new','Register resident') }}
+      {{ nav('rooms','Rooms &amp; beds') }}{{ nav('allocation','Allocation') }}{{ nav('bookings','Booking requests') }}
+    {% else %}
+      <div class="grp">Residents</div>{{ nav('residents','Residents') }}
+    {% endif %}
+    {% if role in ('admin','cashier') %}
+      <div class="grp">Finance</div>
+      {{ nav('payment_new','Record payment') }}{{ nav('payments','Payments &amp; receipts') }}
+    {% endif %}
+    {% if role in ('admin','warden') %}
+      <div class="grp">Operations</div>
+      {{ nav('visitors','Visitors') }}{{ nav('maintenance','Maintenance &amp; complaints') }}{{ nav('notices','Notices') }}
+    {% endif %}
+    <div class="grp">Reports</div>{{ nav('reports','Reports') }}
+    {% if role == 'admin' %}
+      <div class="grp">Administration</div>
+      {{ nav('users','Users') }}{{ nav('audit','Audit log') }}{{ nav('sync','Synchronization') }}{{ nav('backup','Backup &amp; restore') }}{{ nav('settings','Settings') }}
+    {% endif %}
+    <div class="grp">Public</div>{{ nav('portal','Resident portal') }}
+  </nav>
+  <div class="main">
+    <div class="top"><span class="who">Signed in as <b>{{ session.full_name }}</b> ({{ role }})</span>
+      <span><a href="{{ url_for('change_password') }}">Change password</a> &nbsp;|&nbsp; <a href="{{ url_for('logout') }}">Log out</a></span></div>
+    <div class="content">
+{% else %}
+<div class="pubtop"><b>{{ hostel_name }}</b>
+  <span><a href="{{ url_for('portal') }}">Rooms</a><a href="{{ url_for('portal_book') }}">Book a bed</a>
+  {% if role == 'resident' %}<a href="{{ url_for('portal_me') }}">My account</a><a href="{{ url_for('logout') }}">Log out</a>
+  {% else %}<a href="{{ url_for('login') }}">Log in</a>{% endif %}</span></div>
+<div class="pub">
+{% endif %}
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+{% block body %}{% endblock %}
+{% if role in ('admin','warden','cashier') %}</div></div></div>{% else %}</div>{% endif %}
+</body></html>
